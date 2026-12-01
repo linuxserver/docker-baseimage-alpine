@@ -14,7 +14,7 @@ ENV PACKAGES=\
 alpine-baselayout=3.7.2-r1,\
 alpine-keys=2.6-r0,\
 apk-tools=3.0.11-r0,\
-busybox=1.37.0-r31,\
+busybox=1.37.0-r32,\
 libc-utils
 
 # install packages
