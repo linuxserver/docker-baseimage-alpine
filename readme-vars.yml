@@ -2,6 +2,9 @@
 
 # project information
 project_name: baseimage-alpine
+
+project_deprecation_status: true
+
 full_custom_readme: |
   {% raw -%}
   [![linuxserver.io](https://raw.githubusercontent.com/linuxserver/docker-templates/master/linuxserver.io/img/linuxserver_medium.png)](https://linuxserver.io)
