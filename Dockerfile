@@ -78,6 +78,7 @@ RUN \
     coreutils \
     curl \
     findutils \
+    grep \
     jq \
     netcat-openbsd \
     procps-ng \
