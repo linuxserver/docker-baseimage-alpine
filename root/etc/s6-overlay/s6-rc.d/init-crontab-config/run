@@ -3,8 +3,9 @@
 
 # /defaults/crontabs is for user customizable crontabs and they take priority over /etc/crontabs
 # /etc/crontabs is for non-user customizable crontabs
-# /config/crontabs is only imported if /defaults/crontab is present in image
-# in RO environments, no import is done, only /etc/crontabs is active
+# /config/crontabs is only imported if /defaults/crontabs is present in image
+# in RO environments, no import is done, only image crontabs are active
+# please refrain from using /defaults/crontabs/root as it can lead to root escalation
 for cron_user in abc root; do
     if [[ -f "/defaults/crontabs/${cron_user}" ]] && [[ -z ${LSIO_READ_ONLY_FS} ]] && [[ -z ${LSIO_NON_ROOT_USER} ]]; then
         # make folders
