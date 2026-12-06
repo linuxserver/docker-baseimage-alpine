@@ -1,33 +1,29 @@
 #!/usr/bin/with-contenv bash
 # shellcheck shell=bash
 
-for cron_user in abc root; do
-    if [[ -z ${LSIO_READ_ONLY_FS} ]] && [[ -z ${LSIO_NON_ROOT_USER} ]]; then
-        if [[ -f "/etc/crontabs/${cron_user}" ]]; then
-            lsiown "${cron_user}":"${cron_user}" "/etc/crontabs/${cron_user}"
-            crontab -u "${cron_user}" "/etc/crontabs/${cron_user}"
-        fi
+# /defaults/crontabs is for user customizable abc crontab and it takes priority over /etc/crontabs
+# /etc/crontabs is for non-user customizable crontabs (abc & root)
+# /config/crontabs is only imported if /defaults/crontabs is present in image
+# in RO environments, no import is done, only image crontabs are active
+
+if [[ -f "/defaults/crontabs/abc" ]] && [[ -z ${LSIO_READ_ONLY_FS} ]] && [[ -z ${LSIO_NON_ROOT_USER} ]]; then
+    # make folders
+    mkdir -p \
+        /config/crontabs
+
+    # if crontabs do not exist in config
+    if [[ ! -f "/config/crontabs/abc" ]]; then
+        # copy crontab from image defaults (using -n, do not overwrite an existing file)
+        cp -n /defaults/crontabs/abc /config/crontabs/
     fi
 
-    if [[ -f "/defaults/crontabs/${cron_user}" ]]; then
-        # make folders
-        mkdir -p \
-            /config/crontabs
+    # import user crontabs
+    crontab -u abc /config/crontabs/abc
 
-        # if crontabs do not exist in config
-        if [[ ! -f "/config/crontabs/${cron_user}" ]]; then
-            # copy crontab from system
-            if crontab -l -u "${cron_user}" >/dev/null 2>&1; then
-                crontab -l -u "${cron_user}" >"/config/crontabs/${cron_user}"
-            fi
+    lsiown -R abc:abc /config/crontabs
+fi
 
-            # if crontabs still do not exist in config (were not copied from system)
-            # copy crontab from image defaults (using -n, do not overwrite an existing file)
-            cp -n "/defaults/crontabs/${cron_user}" /config/crontabs/
-        fi
-
-        # set permissions and import user crontabs
-        lsiown "${cron_user}":"${cron_user}" "/config/crontabs/${cron_user}"
-        crontab -u "${cron_user}" "/config/crontabs/${cron_user}"
-    fi
-done
+# Disallow user customizable root crontab
+if [[ -f "/defaults/crontabs/root" ]]; then
+    echo "User customizable root crontab is not allowed due to risk of root escalation. Image default root crontab will be active instead."
+fi
