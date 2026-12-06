@@ -17,13 +17,14 @@ if [[ -f "/defaults/crontabs/abc" ]] && [[ -z ${LSIO_READ_ONLY_FS} ]] && [[ -z $
         cp -n /defaults/crontabs/abc /config/crontabs/
     fi
 
-    # import user crontabs
+    # import user crontab
+    lsiown abc:abc \
+        /config/crontabs \
+        /config/crontabs/abc
     crontab -u abc /config/crontabs/abc
-
-    lsiown -R abc:abc /config/crontabs
 fi
 
 # Disallow user customizable root crontab
-if [[ -f "/defaults/crontabs/root" ]]; then
+if [[ -f "/config/crontabs/root" ]]; then
     echo "User customizable root crontab is not allowed due to risk of root escalation. Image default root crontab will be active instead."
 fi
