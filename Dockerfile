@@ -91,8 +91,9 @@ RUN \
   mkdir -p \
     /app \
     /config \
-    /defaults \
+    /defaults/crontabs \
     /lsiopy && \
+  mv /etc/crontabs/root /defaults/crontabs/ && \
   echo "**** cleanup ****" && \
   rm -rf \
     /tmp/*
